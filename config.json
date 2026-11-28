@@ -220,7 +220,7 @@
       "enabled": false
     },
     "campusfrance": {
-      "enabled": true,
+      "enabled": false,
       "delay_seconds": 1.5,
       "max_details": 60,
       "keywords": [
@@ -232,7 +232,7 @@
       ]
     },
     "fashionunited": {
-      "enabled": true,
+      "enabled": false,
       "delay_seconds": 1.5,
       "max_details": 25
     },

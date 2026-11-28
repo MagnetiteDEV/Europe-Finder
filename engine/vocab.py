@@ -74,8 +74,9 @@ FIELD_GROUPS: dict[str, tuple[str, float, list[str]]] = {
         "scenografia", "kostuumontwerp", "kostuumgeschiedenis", "kostymdesign",
         "scenografi", "diseño de vestuario", "historia del traje", "figurino",
         "cenografia",
-        # v2.9.4: standalone Norwegian terms (theatre / dance / music / film)
-        "teater", "dans", "musikk", "film", "foto", "fotografi", "drama",
+        # v2.9.4: standalone Norwegian terms (theatre only; music/film/dance
+        # alone are too broad for this user's fashion/art focus)
+        "teater",
     ]),
     "humanities_and_material_culture": ("علوم انسانی و فرهنگ مادی", 1.0, [
         "material culture", "cultural studies", "heritage studies",
@@ -89,8 +90,9 @@ FIELD_GROUPS: dict[str, tuple[str, float, list[str]]] = {
         "studi culturali", "patrimonio culturale", "studi museali",
         "materiële cultuur", "cultureel erfgoed", "kulturarv", "materiell kultur",
         "estudios culturales", "patrimonio cultural", "cultura material",
-        # v2.9.4: standalone Norwegian terms
-        "arkeologi", "historie", "litteratur", "filosofi",
+        # v2.9.4: standalone Norwegian terms (history only; archaeology /
+        # literature / philosophy alone are too broad here)
+        "historie",
     ]),
     "sustainability_in_design": ("پایداری در طراحی", 1.0, [
         "sustainable fashion", "circular fashion", "circular design",
@@ -174,6 +176,8 @@ HARD_EXCLUSIONS = [
     "biophysics", "biotechnology", "neuroscience", "immunology",
     "virology", "parasitology", "zinc-ion batteries", "battery recycling",
     "laser ablation", "hormone sensing",
+    "sensor", "sensors", "data fusion", "sensor fusion", "computation",
+    "computational", "machine learning", "computer vision", "deep learning",
 ]
 
 CONTEXT_TERMS = [
@@ -220,6 +224,9 @@ GENERIC_SUSTAINABILITY = [
 # Retail / legal / groundskeeping titles that must not score via generic anchors
 RETAIL_LEGAL_TITLES = [
     "sales associate", "sales assistant", "seasonal sales", "senior sales",
+    "sales advisor", "client advisor", "sales consultant", "customer host",
+    "beauty consultant", "store assistant", "stock associate",
+    "loss prevention", "sales manager", "store manager", "retail assistant",
     "distribution centre operative", "grounds operative", "counsel",
     "accountant", "impact officer", "sales team member",
 ]

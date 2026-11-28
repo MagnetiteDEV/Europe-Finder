@@ -197,9 +197,15 @@ def score_posting(p) -> None:
     design_led = bool(design_title) or (len(design_body) >= 2 and not fashion_art)
 
     score = round(best_saturation * 100)
-    if is_retail_legal and not any(contains_term(title_n, w) for w in (
-            "fashion", "visual merchandising", "costume", "curator", "art")):
+    if is_retail_legal:
         score = min(score, 15)
+    if set(matched_groups) == {"مدیریت فشن و زنجیره تأمین"} and not any(
+            contains_term(all_n, t) for t in (
+                "sustainable", "circular", "ethical", "responsible",
+                "sourcing", "supply chain sustainability")):
+        # Bare fashion/luxury management without a sustainability or
+        # fashion-studies angle is not this user's target.
+        score = min(score, 44)
     if generic_sust:
         score = min(score, 25)
     if engineering_led:

@@ -130,11 +130,11 @@ def cross_source_dedupe(posts: list[FoundPosting]) -> list[FoundPosting]:
                 if p.source not in also:
                     also.append(p.source)
                 ex.also_in = also
-                if not ex.deadline and p.deadline:
-                    ex.deadline = p.deadline
-                if len(p.description or "") > len(ex.description or ""):
-                    ex.description = p.description
-                continue
+            if not ex.deadline and p.deadline:
+                ex.deadline = p.deadline
+            if len(p.description or "") > len(ex.description or ""):
+                ex.description = p.description
+            continue
         if dk and dk not in seen:
             seen[dk] = p
         out.append(p)
@@ -193,6 +193,12 @@ def _is_not_expired(d: dict) -> bool:
         return dl >= date.today().isoformat()
     except Exception:
         return True
+
+
+def drop_expired_postings(posts: list[FoundPosting]) -> list[FoundPosting]:
+    """Fresh fetches can still carry past deadlines; never publish them."""
+    return [p for p in posts
+            if getattr(p, "curated", False) or _is_not_expired(p.to_dict())]
 
 
 def _source_matches_adapter(src: str, adapter_name: str) -> bool:
@@ -398,6 +404,7 @@ def main() -> None:
         posts, prev_postings, enabled_adapters, fetched_counts,
         raw_source_counts, prev_origin, failure_reasons)
 
+    posts = drop_expired_postings(posts)
     posts.sort(key=lambda p: (p.excluded, -p.fit_score, p.deadline or "9999"))
 
     save_sqlite(posts)

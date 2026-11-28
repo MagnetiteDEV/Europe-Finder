@@ -146,13 +146,16 @@ class TestArtisticMatcher(unittest.TestCase):
         self.assertFalse(p_kunst.excluded)
         self.assertGreaterEqual(p_kunst.fit_score, 45)
 
+        # v2.9.11: music / archaeology alone are too broad for this
+        # user's fashion-and-art focus and must not reach moderate.
         p_musikk = self._score("Stipendiat i musikk", "NTNU", source="jobbnorge")
         self.assertFalse(p_musikk.excluded)
-        self.assertGreaterEqual(p_musikk.fit_score, 45)
+        self.assertLessEqual(p_musikk.fit_score, 44)
 
         p_ark = self._score("Stipendiat i forhistorisk arkeologi",
                             "Universitetet i Stavanger", source="jobbnorge")
         self.assertFalse(p_ark.excluded)
+        self.assertLessEqual(p_ark.fit_score, 44)
 
         # ...while a Norwegian engineering PhD still scores 0
         p_solar = self._score("PhD Research Fellow in Design and Analysis of Floating Solar Arrays",
@@ -204,6 +207,19 @@ class TestArtisticMatcher(unittest.TestCase):
 
         p_sales = self._score("Seasonal Sales Associate", "Work in a luxury fashion store. Value chain goals.")
         self.assertLessEqual(p_sales.fit_score, 15)
+
+        p_advisor = self._score("Client Advisor - Mandarin Speaking Heathrow T4",
+                                "Luxury fashion retail, visual merchandising.", source="fashionunited")
+        self.assertLessEqual(p_advisor.fit_score, 15)
+
+        p_sensor = self._score("PhD Candidate in Multimodal Sensor Data Fusion for Cultural Heritage",
+                               "Sensor fusion for heritage objects.", source="jobbnorge")
+        self.assertTrue(p_sensor.excluded)
+        self.assertLessEqual(p_sensor.fit_score, 15)
+
+        p_luxury = self._score("Master of Science in Luxury Management",
+                               "Luxury brand management programme.", source="campusfrance")
+        self.assertLessEqual(p_luxury.fit_score, 44)
 
     def test_authentic_artistic_postings_score_high(self):
         p_art = self._score("History of Art MPhil/PhD", "Doctoral research in History of Art.", org="University of Warwick")
@@ -320,6 +336,10 @@ class TestNewAndUpgradedAdapters(unittest.TestCase):
         self.assertFalse(cfg["sources"]["campusfrance_phd"]["enabled"])
         self.assertFalse(cfg["sources"]["daad"]["enabled"])
         self.assertFalse(cfg["sources"]["phdgermany"]["enabled"])
+        # v2.9.11: Campus France catalogue masters (no funding/deadline
+        # detail) and FashionUnited retail jobs are noise for this user.
+        self.assertFalse(cfg["sources"]["campusfrance"]["enabled"])
+        self.assertFalse(cfg["sources"]["fashionunited"]["enabled"])
 
     def test_campusfrance_phd_parser(self):
         html = '<div class="card"><a href="/phd/offers/45123">Thèse en histoire de la mode et culture visuelle</a><span>Contrat doctoral — Date limite: 30 mars 2027</span></div>'
@@ -491,6 +511,15 @@ class TestCuratedAndPipeline(unittest.TestCase):
         self.assertEqual(len(deduped), 1)
         self.assertEqual(deduped[0].also_in, ["ats:wp"])
 
+        # Same-source duplicates merge too (FashionUnited/UAL repeats).
+        p3 = FoundPosting(source="fashionunited", external_id="3", title="Client Advisor",
+                          organization="Burberry", description="Short")
+        p4 = FoundPosting(source="fashionunited", external_id="4", title="Client Advisor",
+                          organization="Burberry", description="Longer description here")
+        merged = cross_source_dedupe([p3, p4])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0].description, "Longer description here")
+
 
     def test_degraded_run_guard_and_hollow_bundle_guard(self):
         from engine import export_live, ingest
@@ -498,6 +527,13 @@ class TestCuratedAndPipeline(unittest.TestCase):
         self.assertTrue(ingest._is_not_expired({"deadline": "2099-01-01"}))
         self.assertTrue(ingest._is_not_expired({"deadline": ""}))
         self.assertFalse(ingest._is_not_expired({"deadline": "2020-01-01"}))
+        kept = ingest.drop_expired_postings([
+            FoundPosting(source="cumulus", external_id="old", title="Old",
+                         deadline="2020-01-01"),
+            FoundPosting(source="cumulus", external_id="new", title="New",
+                         deadline="2099-01-01"),
+        ])
+        self.assertEqual([p.external_id for p in kept], ["new"])
 
         # Test professor degraded-run guard preserves previous 15 profs when live returns 2
         prev_profs = [{"name": f"Prof {i}", "fit_score": 70, "sources": ["crossref"]} for i in range(15)]
