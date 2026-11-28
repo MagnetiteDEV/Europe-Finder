@@ -3,12 +3,15 @@
 # which the single-file app loads on every open (JSONP <script> tag,
 # so it works even from file:// on iOS Safari).
 #
-# 09:30 Asia/Tehran == 06:00 UTC (IRST has no DST).
+# 09:30 Europe/Rome == 08:30 UTC in CET / 07:30 UTC in CEST.
+# GitHub cron is UTC-only, so both candidate times are scheduled and
+# the gate below lets through only the one matching Rome's offset.
 name: daily-live-publish
 
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '30 7 * * *'
+    - cron: '30 8 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,22 +21,44 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Rome publish-time gate
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          offset=$(TZ=Europe/Rome date +%z)
+          sched="${{ github.event.schedule }}"
+          if { [ "$sched" = "30 7 * * *" ] && [ "$offset" = "+0200" ]; } || \
+             { [ "$sched" = "30 8 * * *" ] && [ "$offset" = "+0100" ]; }; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: $sched UTC is not 09:30 Europe/Rome (offset $offset)"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
         with:
           python-version: '3.12'
 
       - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
         run: pip install -r requirements.txt
 
       - name: Crawl + build live bundle
+        if: steps.gate.outputs.run == 'true'
         run: |
           python -m engine.ingest
           python -m engine.agent
           python -m engine.export_live docs/eof-live.js
 
       - name: Commit and push if changed
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "eof-publisher"
           git config user.email "eof-publisher@users.noreply.github.com"
