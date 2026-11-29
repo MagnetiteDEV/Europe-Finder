@@ -42,7 +42,7 @@ from engine.curated import load_all as load_curated
 from engine.extract import clean_plain_text, detect_kind, extract_country, extract_deadline
 from engine.funding import classify_funding
 from engine.http import SourceBlocked
-from engine.ingest import apply_policy, cross_source_dedupe, normalize
+from engine.ingest import _apply_degraded_guards, apply_policy, cross_source_dedupe, normalize
 from engine.match import score_posting
 
 
@@ -78,6 +78,16 @@ class TestExtractAndFunding(unittest.TestCase):
         self.assertEqual(extract_deadline("Application deadline: 15 December 2026."), "2026-12-15")
         self.assertEqual(extract_deadline("Bewerbungsschluss: 3. Januar 2027"), "2027-01-03")
         self.assertEqual(extract_deadline("Date limite: 20 février 2027"), "2027-02-20")
+        # v2.9.11 audit: ArtHist phrasings that left deadlines blank
+        self.assertEqual(
+            extract_deadline("Applications must be submitted by January 24, 2027 via the platform."),
+            "2027-01-24")
+        self.assertEqual(
+            extract_deadline("Please submit your application as a single pdf by February 21, 2027."),
+            "2027-02-21")
+        self.assertEqual(
+            extract_deadline("Bewerbungen sind bis zum 31. März 2027 einzureichen."),
+            "2027-03-31")
 
     def test_detect_kind_title_first(self):
         # Faculty jobs that require a PhD in description must stay 'job'
@@ -130,6 +140,13 @@ class TestExtractAndFunding(unittest.TestCase):
         self.assertEqual(extract_country("Camperdown Campus"), "AU")
         self.assertEqual(extract_country("Freiburg"), "DE")
         self.assertEqual(extract_country("Roubaix"), "FR")
+        # Earliest mention wins over a later partner city (v2.9.11 audit)
+        self.assertEqual(
+            extract_country("Bibliotheca Hertziana, Rome ... University of Zurich"),
+            "IT")
+        self.assertEqual(
+            extract_country("Turin Humanities Programme ... Edinburgh fellowship"),
+            "IT")
 
 
 class TestArtisticMatcher(unittest.TestCase):
@@ -220,6 +237,53 @@ class TestArtisticMatcher(unittest.TestCase):
         p_luxury = self._score("Master of Science in Luxury Management",
                                "Luxury brand management programme.", source="campusfrance")
         self.assertLessEqual(p_luxury.fit_score, 44)
+
+    def test_audit_2026_11_29_residuals(self):
+        # CS-hosted heritage PhD (NTNU): engineering-led despite "heritage"
+        p_cs = self._score(
+            "PhD Candidate in Novel Object Representations for Cultural Heritage (CH) Objects",
+            "The Department of Computer Science has a vacancy for a "
+            "(Institutt for datateknologi og informatikk)",
+            org="NTNU", source="jobbnorge")
+        self.assertTrue(p_cs.excluded)
+        self.assertLessEqual(p_cs.fit_score, 15)
+
+        # Software/AI development role in an art project (UAL Antigravity)
+        p_ai = self._score(
+            "Research Fellow",
+            "The Research Fellow will write code for generative AI software. "
+            "The ideal candidate will be a confident programmer with Python, "
+            "PyTorch and fine-tuning experience in practice-based research.",
+            org="University of the Arts London", source="ats:wp")
+        self.assertTrue(p_ai.excluded)
+        self.assertLessEqual(p_ai.fit_score, 15)
+
+        # ML-heavy digital-humanities scientist post (Bibliotheca Hertziana)
+        p_dh = self._score(
+            "Digital Humanities Scientist, Bibliotheca Hertziana, Rome",
+            "Experience in machine learning and artificial intelligence, "
+            "retrieval-augmented generation, data modeling and semantic web "
+            "technologies for art history and cultural heritage.",
+            source="arthist")
+        self.assertTrue(p_dh.excluded)
+        self.assertLessEqual(p_dh.fit_score, 15)
+
+        # Wet-lab role that scored moderate via one generic anchor
+        p_bio = self._score(
+            "Research Assistant / Associate",
+            "Microspectroscopy techniques to characterise the bone marrow "
+            "niche; mechanobiology and biophysical approaches, hydrogel "
+            "culture systems and curating research data.",
+            org="University of Glasgow", source="ats:volcanic")
+        self.assertTrue(p_bio.excluded)
+        self.assertLessEqual(p_bio.fit_score, 15)
+
+        # Marketing/recruitment leadership at an art university is not a fit
+        p_mkt = self._score(
+            "Head of Prospective Student Engagement and Communications",
+            "Lead student recruitment, CRM and service design for conversion.",
+            org="University of the Arts London", source="ats:wp")
+        self.assertLessEqual(p_mkt.fit_score, 15)
 
     def test_authentic_artistic_postings_score_high(self):
         p_art = self._score("History of Art MPhil/PhD", "Doctoral research in History of Art.", org="University of Warwick")
@@ -519,6 +583,27 @@ class TestCuratedAndPipeline(unittest.TestCase):
         merged = cross_source_dedupe([p3, p4])
         self.assertEqual(len(merged), 1)
         self.assertEqual(merged[0].description, "Longer description here")
+
+        # Guard-restored postings must not duplicate a fresh cross-source
+        # twin (v2.9.11 audit: jobs.ac.uk preserved vs fresh UAL ATS).
+        fresh = FoundPosting(source="ats:wp", external_id="1910",
+                             title="Lecturer in Creative Technology and Visual Culture",
+                             organization="University of the Arts London",
+                             description="Fresh ATS description.", kind="job")
+        prev = [{
+            "source": "jobsacuk", "external_id": "DTN728",
+            "title": "Lecturer in Creative Technology and Visual Culture",
+            "organization": "University of the Arts London, London College of Fashion",
+            "description": "Preserved jobs.ac.uk description.",
+            "deadline": "2099-11-30", "kind": "job",
+        }]
+        posts = [fresh]
+        _apply_degraded_guards(posts, prev, ["jobsacuk"], {"jobsacuk": 0},
+                               {"ats:wp": 1}, "test bundle")
+        self.assertEqual(len(posts), 2)
+        deduped = cross_source_dedupe(posts)
+        self.assertEqual(len(deduped), 1)
+        self.assertEqual(deduped[0].deadline, "2099-11-30")
 
 
     def test_degraded_run_guard_and_hollow_bundle_guard(self):

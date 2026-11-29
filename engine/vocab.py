@@ -178,6 +178,39 @@ HARD_EXCLUSIONS = [
     "laser ablation", "hormone sensing",
     "sensor", "sensors", "data fusion", "sensor fusion", "computation",
     "computational", "machine learning", "computer vision", "deep learning",
+    # v2.9.11 audit: wet-lab / biophysics roles that slipped in via a
+    # single generic anchor ("curating" in Glasgow boilerplate)
+    "biophysical", "mechanobiology", "microspectroscopy", "bone marrow",
+    "hydrogel", "biomaterials", "cell culture",
+]
+
+# Host-unit signals: a posting housed in a computer-science department is
+# engineering-led even when its topic mentions heritage/art (NTNU audit case).
+CS_HOST_TERMS = [
+    "department of computer science", "computer science department",
+    "computer science", "datateknologi og informatikk",
+    "institutt for datateknologi", "informatikk",
+]
+
+# Role signals: >=3 distinct hits means the job itself is software/AI
+# development, however artistic the project framing (UAL Antigravity
+# Research Fellow + Hertziana Digital Humanities Scientist audit cases).
+TECH_ROLE_TERMS = [
+    "confident programmer", "programmer", "write code", "programming",
+    "python", "pytorch", "fine tuning", "generative ai",
+    "machine learning", "deep learning", "computer vision",
+    "retrieval augmented generation", "multimodal models",
+    "data modeling", "semantic web", "software development",
+    "artificial intelligence",
+]
+
+# Non-target leadership titles (marketing / recruitment / operations) that
+# must not score via a single generic term such as "service design".
+NON_TARGET_TITLES = [
+    "head of prospective student engagement", "student recruitment",
+    "head of marketing", "marketing manager", "crm manager",
+    "head of communications", "communications manager",
+    "head of strategy and operations",
 ]
 
 CONTEXT_TERMS = [

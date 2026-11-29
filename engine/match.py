@@ -28,16 +28,19 @@ from .vocab import (
     ANCHOR_TITLE_BONUS,
     ANCHORS,
     CONTEXT_TERMS,
+    CS_HOST_TERMS,
     DESIGN_VETO,
     FASHION_ART_CONTEXT,
     FIELD_GROUPS,
     GENERIC_SUSTAINABILITY,
     HARD_EXCLUSIONS,
+    NON_TARGET_TITLES,
     RETAIL_LEGAL_TITLES,
     SUPPLY_CHAIN_CONTEXT,
     SUPPLY_CHAIN_GENERIC,
     SUSTAINABILITY_CONTEXT,
     SUSTAINABILITY_GATED,
+    TECH_ROLE_TERMS,
 )
 
 STRONG_MIN = 70
@@ -179,11 +182,21 @@ def score_posting(p) -> None:
     body_excl = [t for t in HARD_EXCLUSIONS if contains_term(body_n, t)]
     excl_terms = list(dict.fromkeys(title_excl + body_excl))
     contextual = any(contains_term(all_n, t) for t in CONTEXT_TERMS)
+    # A computer-science host unit, or a role whose own work is software/AI
+    # development (>=3 tech-role signals), is engineering-led even when the
+    # project framing is artistic (v2.9.11 audit).
+    cs_host = any(contains_term(all_n, t) for t in CS_HOST_TERMS)
+    tech_hits = [t for t in TECH_ROLE_TERMS if contains_term(body_n, t)]
+    tech_led = cs_host or len(tech_hits) >= 3
+    if tech_led:
+        excl_terms = list(dict.fromkeys(excl_terms + tech_hits))
     engineering_led = (
         bool(title_excl)
         or (len(body_excl) >= 2 and not contextual)
         or _is_fullstack_non_art(body_n)
+        or tech_led
     )
+    non_target_title = any(contains_term(title_n, t) for t in NON_TARGET_TITLES)
 
     generic_sust = (
         any(contains_term(all_n, t) for t in GENERIC_SUSTAINABILITY)
@@ -198,6 +211,8 @@ def score_posting(p) -> None:
 
     score = round(best_saturation * 100)
     if is_retail_legal:
+        score = min(score, 15)
+    if non_target_title:
         score = min(score, 15)
     if set(matched_groups) == {"مدیریت فشن و زنجیره تأمین"} and not any(
             contains_term(all_n, t) for t in (

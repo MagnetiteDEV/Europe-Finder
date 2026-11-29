@@ -23,10 +23,14 @@ _MONTHS = {
 _DEADLINE_HINT = re.compile(
     r"(deadline|closing date|apply by|applications? (?:close|due)|"
     r"deadline for application|submission deadline|application deadline|"
-    r"date limite|clôture|bewerbungsschluss|bewerbungsfrist|einsendeschluss)",
+    r"applications? (?:must be )?submitted by|submitted by|"
+    r"submit\b[^.]{0,60}?\bby\b|"
+    r"date limite|clôture|bewerbungsschluss|bewerbungsfrist|einsendeschluss|"
+    r"bis zum|einzureichen bis)",
     re.I)
 _DATE1 = re.compile(r"(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\s+(\d{4})")
 _DATE1B = re.compile(r"(\d{1,2})\.\s+([A-Za-zÀ-ÿ]+)\s+(\d{4})")
+_DATE4 = re.compile(r"([A-Za-zÀ-ÿ]+)\s+(\d{1,2})(?:st|nd|rd|th)?,\s+(\d{4})")
 _DATE2 = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 _DATE3 = re.compile(r"(\d{1,2})[./](\d{1,2})[./](\d{2,4})")
 _DOC_WRITE_RE = re.compile(
@@ -75,6 +79,13 @@ def extract_deadline(text: str) -> str:
             mon = _MONTHS.get(d1b.group(2).lower().rstrip("."))
             if mon:
                 iso = _valid(int(d1b.group(3)), mon, int(d1b.group(1)))
+                if iso:
+                    return iso
+        d4 = _DATE4.search(window)
+        if d4:
+            mon = _MONTHS.get(d4.group(1).lower().rstrip("."))
+            if mon:
+                iso = _valid(int(d4.group(3)), mon, int(d4.group(2)))
                 if iso:
                     return iso
         d2 = _DATE2.search(window)
@@ -188,9 +199,18 @@ def extract_country(text: str, hint: str = "") -> str:
         if m and _valid_cc(m.group(1)):
             return m.group(1)
         low = src.lower()
+        # Earliest mention wins (title/org come first in the caller's text):
+        # dict order let a later partner city (Zurich, Edinburgh, London)
+        # override the posting's own city (Rome, Turin, Berlin).
+        best: tuple[int, int, str] | None = None
         for name, code in _COUNTRIES.items():
-            if re.search(r"\b" + re.escape(name) + r"\b", low):
-                return code
+            mm = re.search(r"\b" + re.escape(name) + r"\b", low)
+            if mm:
+                cand = (mm.start(), -len(name), code)
+                if best is None or cand < best:
+                    best = cand
+        if best is not None:
+            return best[2]
     return ""
 
 

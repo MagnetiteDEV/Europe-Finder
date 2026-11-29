@@ -79,7 +79,8 @@ def normalize(p: FoundPosting) -> FoundPosting:
     p.description = clean_plain_text(p.description or "")
     p.organization = clean_plain_text(p.organization or "")
     if not p.country:
-        p.country = extract_country(p.city + " " + p.organization + " " + p.description, "")
+        p.country = extract_country(
+            p.title + " " + p.city + " " + p.organization + " " + p.description, "")
     if not p.deadline:
         p.deadline = extract_deadline(p.description)
     return p
@@ -221,6 +222,10 @@ def _restore_previous_postings(posts: list[FoundPosting], prev_postings: list[di
             continue
         fp = FoundPosting(**{k: v for k, v in d.items() if k in fnames})
         if fp.key() not in have:
+            # Rescore under the current matcher: restored postings must not
+            # keep a stale fit band from before a relevance cleanup.
+            if not getattr(fp, "curated", False):
+                score_posting(fp)
             posts.append(fp)
             have.add(fp.key())
             merged += 1
@@ -403,6 +408,10 @@ def main() -> None:
     health_warnings = _apply_degraded_guards(
         posts, prev_postings, enabled_adapters, fetched_counts,
         raw_source_counts, prev_origin, failure_reasons)
+
+    # Guard-restored postings can duplicate a fresh posting from another
+    # source (jobs.ac.uk preserved vs fresh UAL ATS); dedupe again.
+    posts = cross_source_dedupe(posts)
 
     posts = drop_expired_postings(posts)
     posts.sort(key=lambda p: (p.excluded, -p.fit_score, p.deadline or "9999"))
