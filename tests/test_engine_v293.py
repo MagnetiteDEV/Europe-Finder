@@ -278,6 +278,17 @@ class TestArtisticMatcher(unittest.TestCase):
         self.assertTrue(p_bio.excluded)
         self.assertLessEqual(p_bio.fit_score, 15)
 
+        # Exeter post-mining digital-twin PhD: heritage words must not
+        # outweigh remote sensing, laser scanning, and twin modelling
+        p_exeter = self._score(
+            "PhD Studentship: Digital twinning for post-mining environmental transitions",
+            "Field-survey using remote sensing and laser scanning. "
+            "Digitally twin landscapes for cultural heritage reuse and "
+            "digital twin modelling.",
+            org="University of Exeter", source="jobsacuk")
+        self.assertTrue(p_exeter.excluded)
+        self.assertLessEqual(p_exeter.fit_score, 15)
+
         # Marketing/recruitment leadership at an art university is not a fit
         p_mkt = self._score(
             "Head of Prospective Student Engagement and Communications",
@@ -289,6 +300,10 @@ class TestArtisticMatcher(unittest.TestCase):
         p_art = self._score("History of Art MPhil/PhD", "Doctoral research in History of Art.", org="University of Warwick")
         self.assertFalse(p_art.excluded)
         self.assertGreaterEqual(p_art.fit_score, 70)
+
+        p_dah = self._score("PhD in Digital Art History", "Doctoral research in digital art history and visual culture.", org="University of Example")
+        self.assertFalse(p_dah.excluded)
+        self.assertGreaterEqual(p_dah.fit_score, 70)
 
         p_ual = self._score("Senior Lecturer and Course Leader MA Illustration", "Camberwell College of Arts.", org="University of the Arts London", source="ats:wp")
         self.assertFalse(p_ual.excluded)

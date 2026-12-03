@@ -182,6 +182,9 @@ HARD_EXCLUSIONS = [
     # single generic anchor ("curating" in Glasgow boilerplate)
     "biophysical", "mechanobiology", "microspectroscopy", "bone marrow",
     "hydrogel", "biomaterials", "cell culture",
+    # 2026-12-03 audit: Exeter post-mining digital-twin PhD scored strong
+    # through heritage words although the work is remote sensing/modelling
+    "digital twin", "digital twinning", "remote sensing", "laser scanning",
 ]
 
 # Host-unit signals: a posting housed in a computer-science department is
