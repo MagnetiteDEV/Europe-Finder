@@ -276,10 +276,15 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
  .tabs button:last-child{grid-column:1/-1}
  .filters .row:not(.checks) select:last-child{grid-column:1/-1}
 }
+
+/* v2.9.9: parent-field dropdowns (arts / computer), chips removed */
+.filters .row .parent{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.92rem;color:var(--ink)}
+.filters .row .parent select{width:100%;min-height:48px;text-align:center;font-weight:400}
+@media (max-width:520px){.filters .row .parent{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.8 • اتصال زنده</span></header>
+<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.9 • اتصال زنده</span></header>
 <div id="digestBar" class="digest hidden"></div>
 <nav class="tabs" id="tabs" role="tablist">
 <button data-tab="phd" class="active" role="tab" aria-selected="true" aria-controls="results">🎓 دکتری <span class="tcount" id="cPhd"></span></button>
@@ -290,10 +295,11 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
 </nav>
 <section class="filters">
 <input id="q" type="search" placeholder="جست‌وجوی هوشمند دوزبانه (مثلاً: فشن پاریس، تاریخ هنر، fashion -sales، &quot;visual culture&quot;)…" aria-label="جست‌وجو" enterkeyhint="search" autocomplete="off">
-<div class="chips" id="artChips" aria-label="فیلترهای سریع هنری"></div>
-<p class="searchtip">💡 جست‌وجوی فارسی به انگلیسی ترجمه و گسترش می‌یابد • برای حذف یک واژه از <bdi>-sales</bdi> و برای عبارت دقیق از <bdi>"art history"</bdi> استفاده کنید.</p>
+<p class="searchtip">💡 فارسی هم جست‌وجو کنید؛ برای حذف واژه <bdi>-sales</bdi> و عبارت دقیق <bdi>"art history"</bdi></p>
 <div class="row">
-<select id="fGroup" aria-label="گروه رشته‌ای"><option value="">همه گروه‌های رشته‌ای</option></select>
+<select id="fGroup" aria-label="گروه رشته‌ای" hidden><option value="">همه گروه‌های رشته‌ای</option></select>
+<label class="parent">🎨 هنر و علوم انسانی<select id="fArtGroup" aria-label="زیررشته‌های هنر و علوم انسانی"><option value="">همه زیررشته‌ها</option></select></label>
+<label class="parent">💻 مهندسی کامپیوتر<select id="fCsGroup" aria-label="زیررشته‌های مهندسی کامپیوتر"><option value="">همه زیررشته‌ها</option></select></label>
 <select id="fCountry" aria-label="کشور"><option value="">همه کشورها</option></select>
 <select id="fBand" aria-label="سطح تناسب"><option value="">هر تناسبی</option><option>تناسب قوی</option><option>تناسب متوسط</option><option>تناسب ضعیف</option><option>حذف‌شده</option></select>
 <select id="fSource" aria-label="منبع"><option value="">همه منابع</option></select>
@@ -829,6 +835,8 @@ function buildChips() {
 }
 function syncChips() {
   const g = $("fGroup").value, art = $("cArtOnly").checked;
+  const fa2 = $("fArtGroup"), fc2 = $("fCsGroup");
+  if (fa2 && fc2) { fa2.value = ART_GROUPS.includes(g) ? g : ""; fc2.value = CS_GROUPS.includes(g) ? g : ""; }
   document.querySelectorAll("#artChips .chip").forEach((b) => {
     const item = QUICK_CHIPS.find((x) => x.id === b.dataset.chip);
     const on = item ? (item.group ? g === item.group : art) : false;
@@ -925,6 +933,12 @@ function buildFilters() {
   const keep = { g: $("fGroup").value, c: $("fCountry").value, s: $("fSource").value };
   $("fGroup").length = 1; $("fCountry").length = 1; $("fSource").length = 1;
   D.groups.forEach((g) => $("fGroup").insertAdjacentHTML("beforeend", `<option value="${esc(g.fa)}">${esc(g.fa)}</option>`));
+  const fa_ = $("fArtGroup"), fc_ = $("fCsGroup");
+  if (fa_ && fc_) { fa_.length = 1; fc_.length = 1;
+    D.groups.forEach((g) => { const t = CS_GROUPS.includes(g.fa) ? fc_ : fa_;
+      t.insertAdjacentHTML("beforeend", `<option value="${esc(g.fa)}">${esc(g.fa)}</option>`); });
+    fa_.value = ART_GROUPS.includes(keep.g) ? keep.g : "";
+    fc_.value = CS_GROUPS.includes(keep.g) ? keep.g : ""; }
   [...new Set(D.postings.map((p) => p.country).filter(Boolean))].sort((a, b) => ccName(a).localeCompare(ccName(b), "fa")).forEach((c) => $("fCountry").insertAdjacentHTML("beforeend", `<option value="${esc(c)}">${esc(ccName(c))}</option>`));
   [...new Set(D.postings.map((p) => p.source))].sort((a, b) => srcName(a).localeCompare(srcName(b), "fa")).forEach((s) => $("fSource").insertAdjacentHTML("beforeend", `<option value="${esc(s)}">${esc(srcName(s))}</option>`));
   [["fGroup", keep.g], ["fCountry", keep.c], ["fSource", keep.s]].forEach(([id, v]) => { $(id).value = v; if ($(id).value !== v) $(id).value = ""; });
@@ -1272,6 +1286,9 @@ $("tRestore").onclick = () => {
 let timer;
 $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(rerender, 150); });
 ["fGroup","fCountry","fBand","fSource","fSort","cFunded","cArtOnly","cPriority","cDeadline","cDigest","cSaved","cExcluded","cExpired"].forEach((id) => $(id).addEventListener("change", rerender));
+[["fArtGroup","fCsGroup"],["fCsGroup","fArtGroup"]].forEach(([id, other]) => { const el = $(id); if (!el) return;
+  el.addEventListener("change", () => { $("fGroup").value = el.value; if (el.value) $(other).value = "";
+    if (id === "fCsGroup" && el.value) $("cArtOnly").checked = false; rerender(); }); });
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; rerender(); }));
 $("results").addEventListener("click", (e) => {
   if (e.target.closest("#more")) { state.limit += PAGE; render(); return; }
