@@ -662,8 +662,8 @@ class TestCuratedAndPipeline(unittest.TestCase):
             self.assertTrue(it.url.startswith("https://"), msg=it.external_id)
             self.assertTrue(it.curated)
         self.assertEqual(by_kind.get("phd"), 14)
-        self.assertEqual(by_kind.get("master"), 7)
-        self.assertEqual(by_kind.get("scholarship"), 9)
+        self.assertEqual(by_kind.get("master"), 23)  # 7 arts + 16 computer
+        self.assertEqual(by_kind.get("scholarship"), 18)  # 9 arts + 9 computer
 
     def test_cross_source_dedupe(self):
         p1 = FoundPosting(source="jobsacuk", external_id="1", title="Lecturer in Visual Culture",
