@@ -250,7 +250,7 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
 </style>
 </head>
 <body>
-<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.4 • اتصال زنده</span></header>
+<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.5 • اتصال زنده</span></header>
 <div id="digestBar" class="digest hidden"></div>
 <nav class="tabs" id="tabs" role="tablist">
 <button data-tab="phd" class="active" role="tab" aria-selected="true" aria-controls="results">🎓 دکتری <span class="tcount" id="cPhd"></span></button>
@@ -281,7 +281,7 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
 <label><input type="checkbox" id="cExpired"> نمایش ددلاین‌گذشته‌ها</label>
 </div>
 </section>
-<details class="phdhub" id="phdHub"><summary>🔎 جست‌وجوی مستقیم در ۲۶ منبع رسمی دکتری (PhD) هنری و اروپایی</summary><div id="phdHubBody" class="pad"></div></details>
+<details class="phdhub" id="phdHub"><summary>🔎 جست‌وجوی مستقیم در ۳۱ منبع رسمی دکتری و بورسیه</summary><div id="phdHubBody" class="pad"></div></details>
 <details class="panel" id="coveragePanel"><summary>📡 پوشش منابع و سیاست جست‌وجو</summary><div id="coverageBody" class="pad"></div></details>
 <div id="srStatus" class="sr" role="status" aria-live="polite"></div>
 <main id="results" role="tabpanel" aria-label="نتایج"></main>
@@ -811,10 +811,11 @@ const PHD_PRESETS = [
   { label: "♻️ Sustainable Fashion", q: "\"sustainable fashion\" OR \"circular textile\"" }
 ];
 const PHD_HUB_CATS = [
-  { id: "all", label: "همه (۲۶ منبع)" },
+  { id: "all", label: "همه (۳۱ منبع)" },
   { id: "prio", label: "⭐ اولویت‌دار (FR/DK/DE)" },
   { id: "salaried", label: "💰 دکتری با حقوق (اروپا)" },
-  { id: "art", label: "🎨 مدارس و شبکه‌های هنر" }
+  { id: "art", label: "🎨 مدارس و شبکه‌های هنر" },
+  { id: "schol", label: "🎓 پایگاه‌های بورسیه" }
 ];
 const PHD_PORTALS = [
   { name: "EURAXESS (اتحادیه اروپا)", sub: "دکتری و MSCA — فیلتر رسمی R1", cats: ["salaried","art"], build: (q) => "https://euraxess.ec.europa.eu/jobs/search?keywords=" + encodeURIComponent(q) + "&f%5B0%5D=job_research_profile%3A1044" },
@@ -842,7 +843,12 @@ const PHD_PORTALS = [
   { name: "FWO & KU Leuven / Ghent (بلژیک)", sub: "دکتری ۴ ساله با حقوق دانشگاه‌های بلژیک", cats: ["salaried"], build: (q) => "https://www.kuleuven.be/personeel/jobsite/en/vacancies?search=" + encodeURIComponent(q) },
   { name: "Politecnico di Milano & IUAV (ایتالیا)", sub: "دکتری دیزاین، فشن و میراث فرهنگی ایتالیا", cats: ["art"], build: () => "https://www.polimi.it/en/phd/calls-and-admissions" },
   { name: "THE unijobs (اروپا و استرالیا)", sub: "موقعیت‌های دکتری و دانشگاهی", cats: ["salaried"], build: (q) => "https://www.timeshighereducation.com/unijobs/listings/?Keywords=" + encodeURIComponent("PhD " + q) },
-  { name: "MyGermanUniversity (آلمان)", sub: "فقط جست‌وجوی دستی — بدون کراولر", cats: ["prio"], manual: true, build: (q) => "https://www.mygermanuniversity.com/phd?q=" + encodeURIComponent(q) }
+  { name: "MyGermanUniversity (آلمان)", sub: "فقط جست‌وجوی دستی — بدون کراولر", cats: ["prio"], manual: true, build: (q) => "https://www.mygermanuniversity.com/phd?q=" + encodeURIComponent(q) },
+  { name: "DAAD Scholarship Database (آلمان)", sub: "بانک بورسیه DAAD — فیلتر کشور مبدأ را روی Iran بگذارید", cats: ["schol","prio"], manual: true, build: () => "https://www.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/" },
+  { name: "ScholarshipPortal (اروپا)", sub: "بورسیه‌های اروپا‌محور — ملیت را روی Iran ست کنید", cats: ["schol"], manual: true, build: () => "https://www.scholarshipportal.com/" },
+  { name: "ProFellow (آمریکای شمالی)", sub: "بانک فلوشیپ‌های پژوهشی — ثبت‌نام رایگان با ایمیل", cats: ["schol"], manual: true, build: () => "https://www.profellow.com/" },
+  { name: "Eurodesk Opportunity Finder (اروپا)", sub: "فرصت‌های جابجایی، مدرسه تابستانی و دوره‌های کوتاه جوانان", cats: ["schol"], manual: true, build: () => "https://programmes.eurodesk.eu/" },
+  { name: "IIE Programs (بین‌المللی)", sub: "برنامه‌های بین‌المللی و Fulbright — دکتری و پسادکتری", cats: ["schol"], manual: true, build: () => "https://www.iie.org/" }
 ];
 let hubPresetQ = PHD_PRESETS[0].q;
 let hubCat = "all";
@@ -857,8 +863,8 @@ function activeHubQuery() {
 function renderPhdHub() {
   const hub = $("phdHub"), body = $("phdHubBody");
   if (!hub || !body) return;
-  hub.classList.toggle("hidden", state.tab !== "phd");
-  if (state.tab !== "phd") return;
+  hub.classList.toggle("hidden", state.tab !== "phd" && state.tab !== "scholarship");
+  if (state.tab !== "phd" && state.tab !== "scholarship") return;
   const q = activeHubQuery();
   const catBtns = PHD_HUB_CATS.map((c) => `<button type="button" class="chip${hubCat === c.id ? " on" : ""}" data-hubc="${esc(c.id)}">${esc(c.label)}</button>`).join("");
   const presetBtns = PHD_PRESETS.map((pr, idx) => `<button type="button" class="chip${hubPresetQ === pr.q && !$("q").value.trim() ? " on" : ""}" data-hubp="${idx}">${esc(pr.label)}</button>`).join("");
