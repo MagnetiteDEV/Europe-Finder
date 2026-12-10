@@ -25,3 +25,9 @@ No personal data is published here — only public job/scholarship postings.
 - Expanded salaried/funded European PhD adapters: AcademicTransfer (NL), Jobbnorge (NO), Campus France Doctorat (FR), myScience.ch (CH), University of Copenhagen PhD (DK), plus targeted R1/Arts EURAXESS & PhD-first jobs.ac.uk queries and 14 curated European PhD routes (`data/phds.json`).
 - Hardened artistic precision matcher (`engine/vocab.py`, `engine/match.py`, `engine/extract.py`) with STEM/engineering exclusions and false-friend guards.
 - Universal per-source degraded-run guard + professor guard (`engine/ingest.py`) and polite delays across all adapters.
+
+## License
+
+Proprietary — closed source. Copyright (c) 2026 MagnetiteDEV, all rights
+reserved. See [LICENSE](LICENSE). No use, copying, modification, or
+distribution is permitted without prior written permission.
