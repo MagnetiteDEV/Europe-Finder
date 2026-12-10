@@ -269,10 +269,17 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
  .checks{grid-template-columns:1fr}
  .chips{grid-template-columns:1fr 1fr}
 }
+
+/* v2.9.8: orphan cells span full row on mobile; smaller select text */
+.filters .row:not(.checks) select{font-size:.92rem;padding-inline:8px}
+@media (max-width:520px){
+ .tabs button:last-child{grid-column:1/-1}
+ .filters .row:not(.checks) select:last-child{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
-<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.7 • اتصال زنده</span></header>
+<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.8 • اتصال زنده</span></header>
 <div id="digestBar" class="digest hidden"></div>
 <nav class="tabs" id="tabs" role="tablist">
 <button data-tab="phd" class="active" role="tab" aria-selected="true" aria-controls="results">🎓 دکتری <span class="tcount" id="cPhd"></span></button>
