@@ -88,6 +88,13 @@ class TestExtractAndFunding(unittest.TestCase):
         self.assertEqual(
             extract_deadline("Bewerbungen sind bis zum 31. März 2027 einzureichen."),
             "2027-03-31")
+        # run #34 residual: numeric German date after "bis spätestens"
+        self.assertEqual(
+            extract_deadline("Bitte bewerben Sie sich bis spätestens 03.01.2027."),
+            "2027-01-03")
+        self.assertEqual(
+            extract_deadline("Bewerbungen sind spätestens bis 03.01.2027 einzureichen."),
+            "2027-01-03")
 
     def test_detect_kind_title_first(self):
         # Faculty jobs that require a PhD in description must stay 'job'
@@ -325,6 +332,83 @@ class TestArtisticMatcher(unittest.TestCase):
         )
         self.assertFalse(p_freiburg.excluded)
         self.assertGreaterEqual(p_freiburg.fit_score, 70)
+
+
+class TestComputerBank(unittest.TestCase):
+    """v2.9.6: computer-field groups score without breaking the art lens."""
+
+    def _score(self, title, desc="", org="", source="euraxess"):
+        p = FoundPosting(source=source, external_id="1", title=title,
+                         organization=org, description=desc)
+        score_posting(p)
+        return p
+
+    def test_ai_phd_not_excluded_and_grouped(self):
+        p = self._score(
+            "PhD Candidate in Artificial Intelligence",
+            "Machine learning and deep learning research.",
+            org="Technical University of Munich")
+        self.assertFalse(p.excluded)
+        self.assertGreaterEqual(p.fit_score, 70)
+        self.assertIn("علوم کامپیوتر، هوش مصنوعی و داده", p.groups)
+        self.assertTrue(any(r.startswith("فیلد کامپیوتر") for r in p.fit_reasons))
+
+    def test_software_engineer_scores(self):
+        p = self._score("Software Engineer",
+                        "Backend developer role in our platform team.",
+                        org="Example GmbH", source="jobsacuk")
+        self.assertFalse(p.excluded)
+        self.assertGreaterEqual(p.fit_score, 45)
+        self.assertIn("مهندسی نرم‌افزار و فناوری اطلاعات", p.groups)
+
+    def test_german_and_italian_titles_score(self):
+        p_de = self._score("Doktorand Informatik",
+                           "Promotionsstelle Informatik, maschinelles Lernen.",
+                           org="Universität Bonn")
+        self.assertFalse(p_de.excluded)
+        self.assertIn("علوم کامپیوتر، هوش مصنوعی و داده", p_de.groups)
+        p_it = self._score("Ingegnere informatico",
+                           "Sviluppo software e sicurezza informatica.",
+                           org="Politecnico di Milano")
+        self.assertFalse(p_it.excluded)
+        self.assertIn("امنیت سایبری، شبکه و ابر", p_it.groups)
+
+    def test_body_only_computer_match_scores(self):
+        p = self._score("Researcher",
+                        "We work on cybersecurity and cloud computing platforms.",
+                        org="Example Institute")
+        self.assertFalse(p.excluded)
+        self.assertGreaterEqual(p.fit_score, 45)
+        self.assertIn("امنیت سایبری، شبکه و ابر", p.groups)
+
+    def test_mechanical_engineering_still_excluded(self):
+        p = self._score("PhD in Mechanical Engineering",
+                        "Fluid mechanics and manufacturing engineering.",
+                        org="Example University")
+        self.assertTrue(p.excluded)
+        self.assertLessEqual(p.fit_score, 15)
+
+    def test_art_framed_tech_role_still_excluded(self):
+        # ML-heavy digital-humanities post: computer terms only in the
+        # body, artistic phrase match present -> veto stays (audit case).
+        p = self._score(
+            "Digital Humanities Scientist, Bibliotheca Hertziana, Rome",
+            "Experience in machine learning and artificial intelligence, "
+            "retrieval-augmented generation, data modeling and semantic web "
+            "technologies for art history and cultural heritage.",
+            source="arthist")
+        self.assertTrue(p.excluded)
+        self.assertLessEqual(p.fit_score, 15)
+
+    def test_jobsacuk_title_prefilter_keeps_computer_titles(self):
+        self.assertTrue(jobs_ac_uk._title_matches(
+            "PhD in Machine Learning", phd_mode=True))
+        self.assertTrue(jobs_ac_uk._title_matches(
+            "Software Engineer", phd_mode=False))
+        self.assertFalse(jobs_ac_uk._title_matches(
+            "PhD in Mechanical Engineering", phd_mode=True))
+        self.assertFalse(jobs_ac_uk._title_matches(
+            "UX Designer", phd_mode=False))
 
 
 class TestNewAndUpgradedAdapters(unittest.TestCase):

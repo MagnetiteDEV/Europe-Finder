@@ -247,10 +247,15 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
   .why li{background:#EAF4EC;color:var(--ink)}.why li.flag{background:#FDECEC;color:var(--ink)}
   .savebtn.on{background:var(--accent);border-color:var(--ink);color:var(--ink)}
 }
+/* v2.9.6: computer-engineering bank panel */
+#csBank h4{margin:14px 0 8px;font-size:.9rem;font-weight:800}
+#csBank h4:first-child{margin-top:4px}
+#csBank .lm{display:flex;flex-wrap:wrap;gap:6px}
+#csBank .lm span{background:#F3EAD3;color:#6B5B4A;border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:700}
 </style>
 </head>
 <body>
-<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.5 • اتصال زنده</span></header>
+<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.6 • اتصال زنده</span></header>
 <div id="digestBar" class="digest hidden"></div>
 <nav class="tabs" id="tabs" role="tablist">
 <button data-tab="phd" class="active" role="tab" aria-selected="true" aria-controls="results">🎓 دکتری <span class="tcount" id="cPhd"></span></button>
@@ -282,6 +287,7 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
 </div>
 </section>
 <details class="phdhub" id="phdHub"><summary>🔎 جست‌وجوی مستقیم در ۳۱ منبع رسمی دکتری و بورسیه</summary><div id="phdHubBody" class="pad"></div></details>
+<details class="phdhub" id="csBank"><summary>💻 بانک مهندسی کامپیوتر — رشته‌ها، دانشگاه‌ها و منابع رسمی</summary><div class="pad"><p class="meta">گروه‌های کامپیوتر به فیلتر «گروه رشته‌ای» اضافه شده‌اند؛ با فیلتر «فقط پوزیشن‌های هنری» پنهان می‌شوند. لینک‌ها رسمی‌اند؛ زبان تدریس، مهلت و شرایط هر برنامه را در صفحه رسمی خودش بررسی کنید.</p><h4>🔗 منابع رسمی جست‌وجو</h4><div class="grid"><a class="srcbtn" href="https://www.daad.de/en/" target="_blank" rel="noopener noreferrer"><b>DAAD</b><span>دانشگاه‌ها و برنامه‌های آلمان</span></a><a class="srcbtn" href="https://www.hochschulkompass.de/en/" target="_blank" rel="noopener noreferrer"><b>Hochschulkompass</b><span>جست‌وجوی برنامه‌های آموزش عالی آلمان</span></a><a class="srcbtn" href="https://www.universitaly.it/" target="_blank" rel="noopener noreferrer"><b>Universitaly</b><span>برنامه‌ها و پذیرش دانشگاه‌های ایتالیا</span></a><a class="srcbtn" href="https://euraxess.ec.europa.eu/" target="_blank" rel="noopener noreferrer"><b>EURAXESS</b><span>فرصت‌های پژوهشی و دکتری اروپا</span></a><a class="srcbtn" href="https://eures.europa.eu/" target="_blank" rel="noopener noreferrer"><b>EURES</b><span>فرصت‌های شغلی کشورهای اروپایی</span></a><a class="srcbtn" href="https://www.make-it-in-germany.com/en/" target="_blank" rel="noopener noreferrer"><b>Make it in Germany</b><span>کار و اشتغال در آلمان</span></a></div><h4>🇩🇪 دانشگاه‌های هدف آلمان</h4><div class="grid"><a class="srcbtn" href="https://www.tum.de/en/" target="_blank" rel="noopener noreferrer"><b>TUM — مونیخ</b><span>Informatics، داده، رباتیک، Games Engineering</span></a><a class="srcbtn" href="https://www.uni-saarland.de/en/" target="_blank" rel="noopener noreferrer"><b>Saarland University — زاربروکن</b><span>CS، امنیت سایبری، AI و داده، نهفته</span></a><a class="srcbtn" href="https://www.kit.edu/english/" target="_blank" rel="noopener noreferrer"><b>KIT — کارلسروهه</b><span>Informatics، رمزنگاری و امنیت، رباتیک</span></a><a class="srcbtn" href="https://www.rwth-aachen.de/" target="_blank" rel="noopener noreferrer"><b>RWTH Aachen — آخن</b><span>CS، مهندسی نرم‌افزار، علم داده</span></a><a class="srcbtn" href="https://www.tu.berlin/en/" target="_blank" rel="noopener noreferrer"><b>TU Berlin — برلین</b><span>CS، مهندسی کامپیوتر، سیستم‌های اطلاعاتی</span></a><a class="srcbtn" href="https://www.uni-stuttgart.de/en/" target="_blank" rel="noopener noreferrer"><b>University of Stuttgart — اشتوتگارت</b><span>AI و داده، نرم‌افزار، سیستم‌های خودمختار</span></a><a class="srcbtn" href="https://www.uni-bonn.de/en" target="_blank" rel="noopener noreferrer"><b>University of Bonn — بن</b><span>CS، امنیت سایبری، هوش مصنوعی</span></a><a class="srcbtn" href="https://www.uni-freiburg.de/" target="_blank" rel="noopener noreferrer"><b>University of Freiburg — فرایبورگ</b><span>CS، نهفته، AI، رباتیک، بینایی ماشین</span></a><a class="srcbtn" href="https://www.tu-darmstadt.de/" target="_blank" rel="noopener noreferrer"><b>TU Darmstadt — دارمشتات</b><span>CS، امنیت IT، مهندسی اطلاعات و ارتباطات</span></a></div><h4>🇮🇹 دانشگاه‌های هدف ایتالیا</h4><div class="grid"><a class="srcbtn" href="https://www.polimi.it/en/" target="_blank" rel="noopener noreferrer"><b>Politecnico di Milano — میلان</b><span>CS و مهندسی، HPC، امنیت سایبری</span></a><a class="srcbtn" href="https://www.polito.it/en/" target="_blank" rel="noopener noreferrer"><b>Politecnico di Torino — تورین</b><span>مهندسی کامپیوتر، امنیت، داده و AI</span></a><a class="srcbtn" href="https://www.unipi.it/en/" target="_blank" rel="noopener noreferrer"><b>University of Pisa — پیزا</b><span>CS، مهندسی کامپیوتر، امنیت، AI و داده</span></a><a class="srcbtn" href="https://www.unibo.it/en" target="_blank" rel="noopener noreferrer"><b>University of Bologna — بولونیا</b><span>AI، مهندسی کامپیوتر، CS</span></a><a class="srcbtn" href="https://www.uniroma1.it/en" target="_blank" rel="noopener noreferrer"><b>Sapienza — رم</b><span>CS، مهندسی کامپیوتر، AI، داده، امنیت</span></a><a class="srcbtn" href="https://www.unitn.it/en" target="_blank" rel="noopener noreferrer"><b>University of Trento — ترنتو</b><span>CS، علم داده، مهندسی اطلاعات، AI</span></a><a class="srcbtn" href="https://www.unipd.it/en/" target="_blank" rel="noopener noreferrer"><b>University of Padua — پادووا</b><span>CS، ICT، داده، کنترل، مهندسی اطلاعات</span></a><a class="srcbtn" href="https://unige.it/en" target="_blank" rel="noopener noreferrer"><b>University of Genoa — جنوا</b><span>CS، مهندسی کامپیوتر، رباتیک، مخابرات</span></a><a class="srcbtn" href="https://www.unina.it/en" target="_blank" rel="noopener noreferrer"><b>Naples Federico II — ناپل</b><span>مهندسی کامپیوتر، اتوماسیون، مخابرات</span></a><a class="srcbtn" href="https://en.unipv.it/" target="_blank" rel="noopener noreferrer"><b>University of Pavia — پاویا</b><span>مهندسی کامپیوتر، CS، AI، داده</span></a><a class="srcbtn" href="https://www.univr.it/en/" target="_blank" rel="noopener noreferrer"><b>University of Verona — ورونا</b><span>CS، علم داده، ICT</span></a><a class="srcbtn" href="https://www.unimib.it/" target="_blank" rel="noopener noreferrer"><b>Milano-Bicocca — میلان</b><span>CS، علم داده، سیستم‌های محاسباتی</span></a><a class="srcbtn" href="https://www.unimore.it/en" target="_blank" rel="noopener noreferrer"><b>Modena e Reggio Emilia — مودنا</b><span>مهندسی کامپیوتر، AI، ICT، الکترونیک</span></a><a class="srcbtn" href="https://www.uniba.it/en" target="_blank" rel="noopener noreferrer"><b>University of Bari — باری</b><span>CS، علم داده، فناوری اطلاعات</span></a></div><h4>🎓 کدهای ارشد ایتالیا</h4><div class="lm"><span>LM-18 · Informatica / Computer Science</span><span>LM-32 · Ingegneria Informatica / Computer Engineering</span><span>LM-66 · Sicurezza Informatica / Computer Systems Security</span><span>LM-27 · Ingegneria delle Telecomunicazioni / Telecommunications Engineering</span></div><h4>🔎 الگوهای آماده جست‌وجو</h4><div class="grid"><a class="srcbtn" href="https://www.google.com/search?q=%22MSc%20Computer%20Science%22%20Germany%20English%20taught" target="_blank" rel="noopener noreferrer"><b>&quot;MSc Computer Science&quot; Germany English taught</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=%22MSc%20Artificial%20Intelligence%22%20Germany%20admission" target="_blank" rel="noopener noreferrer"><b>&quot;MSc Artificial Intelligence&quot; Germany admission</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=%22MSc%20Cybersecurity%22%20Germany%20university" target="_blank" rel="noopener noreferrer"><b>&quot;MSc Cybersecurity&quot; Germany university</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=%22Laurea%20Magistrale%22%20Ingegneria%20Informatica%20English%20Italy" target="_blank" rel="noopener noreferrer"><b>&quot;Laurea Magistrale&quot; Ingegneria Informatica English Italy</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=%22LM-32%22%20Computer%20Engineering%20Italy" target="_blank" rel="noopener noreferrer"><b>&quot;LM-32&quot; Computer Engineering Italy</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=%22LM-18%22%20Computer%20Science%20Italy" target="_blank" rel="noopener noreferrer"><b>&quot;LM-18&quot; Computer Science Italy</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=site%3Aeuraxess.ec.europa.eu/jobs%20%22Artificial%20Intelligence%22" target="_blank" rel="noopener noreferrer"><b>site:euraxess.ec.europa.eu/jobs &quot;Artificial Intelligence&quot;</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=site%3Aeuraxess.ec.europa.eu/jobs%20%22Cybersecurity%22" target="_blank" rel="noopener noreferrer"><b>site:euraxess.ec.europa.eu/jobs &quot;Cybersecurity&quot;</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=%22Promotionsstelle%20Informatik%22%20Germany" target="_blank" rel="noopener noreferrer"><b>&quot;Promotionsstelle Informatik&quot; Germany</b><span>جست‌وجو در گوگل</span></a><a class="srcbtn" href="https://www.google.com/search?q=%22Ingegnere%20informatico%22%20offerte%20lavoro%20Italia" target="_blank" rel="noopener noreferrer"><b>&quot;Ingegnere informatico&quot; offerte lavoro Italia</b><span>جست‌وجو در گوگل</span></a></div></div></details>
 <details class="panel" id="coveragePanel"><summary>📡 پوشش منابع و سیاست جست‌وجو</summary><div id="coverageBody" class="pad"></div></details>
 <div id="srStatus" class="sr" role="status" aria-live="polite"></div>
 <main id="results" role="tabpanel" aria-label="نتایج"></main>
@@ -347,6 +353,13 @@ const store = {
   },
 };
 const warnStorage = () => toast("⚠️ ذخیره در حافظهٔ مرورگر ممکن نشد (حافظه پر یا غیرفعال است). از «⬇ پشتیبان» استفاده کنید.");
+
+// v2.9.6: computer-field groups (labels match engine/vocab.py)
+const CS_GROUPS = ["علوم کامپیوتر، هوش مصنوعی و داده", "امنیت سایبری، شبکه و ابر", "سیستم‌های نهفته، رباتیک و سخت‌افزار", "مهندسی نرم‌افزار و فناوری اطلاعات"];
+const ART_GROUPS = ["فشن و لباس", "هنر و فرهنگ بصری", "دیزاین و پژوهش هنری", "کاستوم و اجرا", "علوم انسانی و فرهنگ مادی", "پایداری در طراحی", "مدیریت فشن و زنجیره تأمین"];
+const hasCsGroup = (p) => (p.groups || []).some((g) => CS_GROUPS.includes(g));
+const isPureComputer = (p) => { const g = p.groups || []; return g.length > 0 && g.every((x) => CS_GROUPS.includes(x)); };
+const hasArtGroup = (p) => (p.groups || []).some((g) => ART_GROUPS.includes(g));
 
 // ---- v2.9.1 runtime normalizer (keeps artistic lens & data fixes active on live JSONP swaps) ----
 const ORG_CC_MAP = {
@@ -431,7 +444,7 @@ function normalizeLiveBundle(d) {
     const textAll = title + " " + (p.organization || "") + " " + (p.description || "");
     const descL = String(p.description || "").toLowerCase();
     const isFullstack = (descL.includes("typescript") || descL.includes("postgresql")) && descL.includes("experience in fashion, textiles") && descL.includes("not essential");
-    if (!p.curated && !p.excluded && (RE_ENG_VETO.test(textAll) || isFullstack)) {
+    if (!p.curated && !p.excluded && !hasCsGroup(p) && (RE_ENG_VETO.test(textAll) || isFullstack)) {
       p.excluded = true; p.fit_score = 0; p.fit_band = "حذف‌شده"; p.groups = []; p.subfields = []; p.fit_reasons = [];
       const fl = "رد توسط لنز هنری: موقعیت مهندسی، فنی، شیمی، زیست یا غیرهنری";
       if (!p.red_flags.includes(fl)) p.red_flags.push(fl);
@@ -496,7 +509,7 @@ function normalizeLiveBundle(d) {
   d.postings = out;
   if (d.meta && typeof d.meta === "object") d.meta.count = out.length;
   if (d.digest && typeof d.digest === "object") {
-    const picks = out.filter((p) => !p.excluded && (Number(p.fit_score) || 0) >= 70).map((p) => ({ source: p.source, external_id: p.external_id, title: p.title, fit_score: p.fit_score, kind: p.kind }));
+    const picks = out.filter((p) => !p.excluded && hasArtGroup(p) && (Number(p.fit_score) || 0) >= 70).map((p) => ({ source: p.source, external_id: p.external_id, title: p.title, fit_score: p.fit_score, kind: p.kind }));
     d.digest.picks = picks; d.digest.new_count = picks.length;
   }
   return d;
@@ -554,7 +567,7 @@ function adopt(d) {
       d.meta.sources = [...ms].sort();
     }
     if (d.digest && typeof d.digest === "object") {
-      const picks = d.postings.filter((p) => !p.excluded && (Number(p.fit_score) || 0) >= 70).map((p) => ({ source: p.source, external_id: p.external_id, title: p.title, fit_score: p.fit_score, kind: p.kind }));
+      const picks = d.postings.filter((p) => !p.excluded && hasArtGroup(p) && (Number(p.fit_score) || 0) >= 70).map((p) => ({ source: p.source, external_id: p.external_id, title: p.title, fit_score: p.fit_score, kind: p.kind }));
       d.digest.picks = picks; d.digest.new_count = picks.length;
     }
   }
@@ -926,6 +939,7 @@ function passes(p, x, tab) {
   if (dismissed[pkey(p)]) return false;
   if (p.excluded && !x.showExcluded && x.band !== "حذف‌شده") return false;
   if (x.funded && !fundedPass(p)) return false;
+  if (x.artOnly && isPureComputer(p)) return false;
   if (x.artOnly && !p.curated && (Number(p.fit_score) || 0) < 45) return false;
   if (!x.showExpired && p.deadline && (daysLeft(p.deadline) ?? 0) < 0) return false;
   if (x.group && !(p.groups || []).includes(x.group)) return false;

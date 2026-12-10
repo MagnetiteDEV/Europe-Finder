@@ -27,6 +27,8 @@ from .vocab import (
     ANCHOR_POINT,
     ANCHOR_TITLE_BONUS,
     ANCHORS,
+    ART_GROUP_IDS,
+    COMPUTER_GROUP_IDS,
     CONTEXT_TERMS,
     CS_HOST_TERMS,
     DESIGN_VETO,
@@ -111,6 +113,10 @@ def score_posting(p) -> None:
     body_hits: list[str] = []
     matched_groups: list[str] = []
     matched_terms: list[str] = []
+    matched_ids: list[str] = []
+    art_phrase_matched = False
+    cs_title_terms: list[str] = []
+    cs_all_terms: list[str] = []
 
     for gid, (fa_label, weight, terms) in FIELD_GROUPS.items():
         uniq = list(dict.fromkeys(terms))
@@ -152,6 +158,12 @@ def score_posting(p) -> None:
             best_saturation = saturation
         weighted += points * weight
         matched_groups.append(fa_label)
+        matched_ids.append(gid)
+        if gid in ART_GROUP_IDS and hits:
+            art_phrase_matched = True
+        if gid in COMPUTER_GROUP_IDS:
+            cs_all_terms.extend(hits)
+            cs_title_terms.extend(t for t in hits if contains_term(title_n, t))
         matched_terms.extend(hits[:3] + anchor_hits[:2])
         shown = hits[:3] + [a for a in anchor_hits if a not in hits][:2]
         entry = f"{fa_label}: {', '.join(shown[:4])}"
@@ -190,12 +202,22 @@ def score_posting(p) -> None:
     tech_led = cs_host or len(tech_hits) >= 3
     if tech_led:
         excl_terms = list(dict.fromkeys(excl_terms + tech_hits))
+    # v2.9.6 computer bank: a posting that genuinely matches a computer
+    # field group is a target in its own right, so the engineering /
+    # digital-design vetoes do not apply to it. Title match always
+    # counts; body-only match needs >=2 distinct computer terms and no
+    # artistic phrase match, so art-framed tech roles (CS-hosted heritage
+    # PhD, ML-heavy digital-humanities post) stay excluded as before.
+    cs_terms = list(dict.fromkeys(cs_all_terms))
+    computer_match = bool(cs_title_terms) or (
+        len(cs_terms) >= 2 and not art_phrase_matched
+    )
     engineering_led = (
         bool(title_excl)
         or (len(body_excl) >= 2 and not contextual)
         or _is_fullstack_non_art(body_n)
         or tech_led
-    )
+    ) and not computer_match
     non_target_title = any(contains_term(title_n, t) for t in NON_TARGET_TITLES)
 
     generic_sust = (
@@ -207,7 +229,9 @@ def score_posting(p) -> None:
     design_body = [t for t in DESIGN_VETO if contains_term(body_n, t)]
     design_terms = list(dict.fromkeys(design_title + design_body))
     fashion_art = any(contains_term(all_n, t) for t in FASHION_ART_CONTEXT)
-    design_led = bool(design_title) or (len(design_body) >= 2 and not fashion_art)
+    design_led = (
+        bool(design_title) or (len(design_body) >= 2 and not fashion_art)
+    ) and not computer_match
 
     score = round(best_saturation * 100)
     if is_retail_legal:
@@ -221,7 +245,7 @@ def score_posting(p) -> None:
         # Bare fashion/luxury management without a sustainability or
         # fashion-studies angle is not this user's target.
         score = min(score, 44)
-    if generic_sust:
+    if generic_sust and not computer_match:
         score = min(score, 25)
     if engineering_led:
         score = min(score, 15)
@@ -240,6 +264,8 @@ def score_posting(p) -> None:
         p.fit_band = "تناسب ضعیف"
 
     reasons: list[str] = []
+    if computer_match:
+        reasons.append("فیلد کامپیوتر: " + ", ".join(cs_terms[:3]))
     if engineering_led:
         reasons.append("حذف مهندسی‌محور: " + (", ".join(excl_terms[:3]) or "نقش فنی/نرم‌افزاری"))
     if design_led:

@@ -10,6 +10,11 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:
+    from .vocab import ART_GROUP_LABELS
+except ImportError:  # run as a plain script, not -m engine.agent
+    from vocab import ART_GROUP_LABELS  # type: ignore
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 MIN_SCORE = 70
@@ -33,9 +38,13 @@ def main() -> None:
 
     # The digest is the agent's current top picks among *live* postings
     # (score >= MIN_SCORE, best first) — robust across quiet days and
-    # backfills naturally after any re-ingest.
+    # backfills naturally after any re-ingest. v2.9.6: picks stay
+    # artistic — a posting needs at least one of the seven art groups,
+    # so pure computer-field postings never fill the digest.
     live_picks = sorted(
-        (p for p in postings if p["fit_score"] >= MIN_SCORE),
+        (p for p in postings
+         if p["fit_score"] >= MIN_SCORE
+         and ART_GROUP_LABELS.intersection(p.get("groups") or [])),
         key=lambda p: -p["fit_score"])[:MAX_PICKS]
 
     digest = {

@@ -22,7 +22,13 @@ from requests.exceptions import ConnectionError, Timeout
 
 from ..http import SourceBlocked, polite_get
 from ..match import contains_term, normalize_text
-from ..vocab import ANCHORS, DESIGN_VETO, FIELD_GROUPS, HARD_EXCLUSIONS
+from ..vocab import (
+    ANCHORS,
+    COMPUTER_GROUP_IDS,
+    DESIGN_VETO,
+    FIELD_GROUPS,
+    HARD_EXCLUSIONS,
+)
 from . import FoundPosting
 from .ats import strip_html
 
@@ -59,8 +65,17 @@ DEFAULT_PHD_KEYWORDS = [
 ]
 
 
+_COMPUTER_TERMS: set[str] = set()
+for _gid in COMPUTER_GROUP_IDS:
+    _COMPUTER_TERMS.update(FIELD_GROUPS[_gid][2])
+
+
 def _title_matches(title: str, phd_mode: bool = False) -> bool:
     t = normalize_text(title)
+    # v2.9.6: computer-field titles are targets now — never pre-reject
+    # them as STEM (e.g. "PhD in Machine Learning", "Software Engineer").
+    if any(contains_term(t, w) for w in _COMPUTER_TERMS):
+        return True
     # Pre-reject obvious STEM/engineering & digital-UX titles before spending a detail fetch
     if any(contains_term(t, ex) for ex in HARD_EXCLUSIONS):
         return False

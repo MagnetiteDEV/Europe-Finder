@@ -87,6 +87,14 @@
         },
         {
           "f[0]": "job_research_field:373"
+        },
+        {
+          "keywords": "computer science OR artificial intelligence OR machine learning",
+          "f[0]": "job_research_profile:1044"
+        },
+        {
+          "keywords": "cybersecurity OR data science OR software engineering",
+          "f[0]": "job_research_profile:1044"
         }
       ]
     },
@@ -106,7 +114,11 @@
         "phd curatorial",
         "phd fine art",
         "phd textile",
-        "phd design"
+        "phd design",
+        "phd computer science",
+        "phd artificial intelligence",
+        "phd data science",
+        "phd cybersecurity"
       ],
       "keywords": [
         "fashion",
@@ -120,7 +132,11 @@
         "textile",
         "craft",
         "design",
-        "sustainability"
+        "sustainability",
+        "computer science",
+        "artificial intelligence",
+        "cybersecurity",
+        "software engineering"
       ]
     },
     "academictransfer": {
@@ -137,7 +153,12 @@
         "curatorial",
         "textile",
         "costume",
-        "artistic research"
+        "artistic research",
+        "computer science",
+        "artificial intelligence",
+        "data science",
+        "cybersecurity",
+        "software engineering"
       ]
     },
     "jobbnorge": {
@@ -151,7 +172,11 @@
         "PhD heritage",
         "PhD visual",
         "PhD costume",
-        "artistic research"
+        "artistic research",
+        "PhD computer science",
+        "PhD artificial intelligence",
+        "PhD informatikk",
+        "PhD data science"
       ]
     },
     "campusfrance_phd": {
