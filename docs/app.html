@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Europe Opportunity Finder — فرصت‌های اروپا</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Europe Finder">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#FAF3DE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%0A%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%234f46e5%22%2F%3E%0A%3Ccircle%20cx%3D%2256%22%20cy%3D%2256%22%20r%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%2F%3E%0A%3Cline%20x1%3D%2276%22%20y1%3D%2276%22%20x2%3D%22102%22%20y2%3D%22102%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Crect%20x%3D%2244%22%20y%3D%2244%22%20width%3D%2224%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20transform%3D%22rotate%28-12%2056%2052%29%22%2F%3E%0A%3C%2Fsvg%3E%0A" type="image/svg+xml">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>:root{
@@ -179,10 +182,75 @@ body.lock{overflow:hidden;position:fixed;left:0;right:0;width:100%}
   .phdhint{background:#172554;border-color:#1d4ed8;color:#dbeafe}
   .pill.cached{background:#312e81;color:#e0e7ff}
 }
+
+/* ===== v2.9.4 preview: Salamkhoby theme (cream / mustard / pink / dark brown, Peyda) ===== */
+:root{
+  --bg:#FAF3DE; --card:#FFFDF8; --ink:#2E2118; --muted:#7A6A5C;
+  --accent:#F5C242; --line:#E7DCC8; --pink:#F0A6C0; --pink-soft:#FDECEF;
+  --g1:#2E7D46; --g2:#2F8F6E; --g3:#B45309; --g4:#8A7A68;
+  color-scheme:light;
+}
+body{background:var(--bg);color:var(--ink);
+  font-family:"PeydaWeb","Peyda","Vazirmatn","IRANSans","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8}
+.topbar{background:var(--bg);border-bottom:1px solid #EADFC6;padding:16px 18px}
+.topbar h1{font-weight:800;letter-spacing:-.01em}
+.meta{color:var(--muted)}
+.badge{background:var(--accent);color:var(--ink);border:2px solid var(--ink);
+  border-radius:999px;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+.digest{background:var(--pink-soft);border:1px solid var(--pink);border-radius:16px;color:var(--ink)}
+.digest.warn{background:#FFF3D6;border-color:var(--accent);color:#6B4E12}
+.filters,.panel,.phdhub{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.filters input[type=search]{background:#FFFDF8;color:var(--ink);border:1px solid #E3D5BE;border-radius:14px;padding:12px 14px}
+.filters input[type=search]::placeholder{color:#A08F7D}
+.filters input[type=search]:focus{outline:3px solid rgba(245,194,66,.55);border-color:var(--ink)}
+.row select{background:#FFFDF8;color:var(--ink);border:1px solid #E3D5BE;border-radius:12px}
+.checks label{color:var(--muted)}
+.tabs button{background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-weight:700}
+.tabs button.active{background:var(--accent);border:2px solid var(--ink);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.chip{background:#FFFDF8;border:1px solid var(--line);color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--ink);color:var(--ink);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card:hover{border-color:var(--ink);box-shadow:4px 4px 0 rgba(46,33,24,.9)}
+.card h3{font-weight:800}
+.card .sub{color:var(--muted)}
+.pill{background:#F3EAD3;color:#6B5B4A}
+.pill.stale{background:#EFE6D2;color:#7A6A5C}
+.deadline{background:#FFF3D6;color:#7A5410}
+.deadline.soon{background:#FDE3E3;color:#8F2D2D}
+.fundok{background:#E2F2E4;color:#256B3A}
+.fundwarn{background:#FFF3D6;color:#7A5410}
+.savebtn{border:1px solid var(--line);color:var(--ink);background:#FFFDF8;font-weight:700}
+.savebtn.on{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+.more{background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-weight:700}
+.sheet{background:#FFFDF8;color:var(--ink);border-radius:20px 20px 0 0}
+@media(min-width:700px){.sheet{border-radius:20px;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}}
+.x{background:#F3EAD3;color:var(--ink)}
+.why li{background:#EAF4EC;border-radius:10px}
+.why li.flag{background:#FDECEC}
+.desc{color:#4A3B2E;border:1px solid var(--line);border-radius:14px;background:#FFFEFA}
+.btn{background:#FFFDF8;border:1px solid var(--line);border-radius:14px;color:var(--ink);font-weight:700}
+.btn.primary{background:var(--accent);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn.primary:active,.tabs button.active:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.tracker{border:1px solid var(--line);border-radius:14px}
+.tracker select,.tracker textarea{background:#FFFDF8;color:var(--ink);border:1px solid #E3D5BE;border-radius:10px}
+#toast{background:var(--ink);color:#FAF3DE;border-radius:14px}
+footer{color:#A08F7D;border-top:1px solid #EADFC6}
+.card:focus-visible,.btn:focus-visible,.tabs button:focus-visible{outline:3px solid rgba(245,194,66,.8);outline-offset:2px}
+/* Salamkhoby is a light-only theme: keep the same warm cream in dark mode too */
+@media(prefers-color-scheme:dark){
+  :root{--bg:#FAF3DE;--card:#FFFDF8;--ink:#2E2118;--muted:#7A6A5C;--line:#E7DCC8}
+  .sheet,.row select,.filters input[type=search]{background:#FFFDF8;color:var(--ink)}
+  .pill{background:#F3EAD3;color:#6B5B4A}.desc{color:#4A3B2E}
+  .digest{background:var(--pink-soft);border-color:var(--pink);color:var(--ink)}
+  .x{background:#F3EAD3;color:var(--ink)}.btn{background:#FFFDF8;color:var(--ink)}
+  .why li{background:#EAF4EC;color:var(--ink)}.why li.flag{background:#FDECEC;color:var(--ink)}
+  .savebtn.on{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+}
 </style>
 </head>
 <body>
-<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.3 • اتصال زنده</span></header>
+<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.4 • اتصال زنده</span></header>
 <div id="digestBar" class="digest hidden"></div>
 <nav class="tabs" id="tabs" role="tablist">
 <button data-tab="phd" class="active" role="tab" aria-selected="true" aria-controls="results">🎓 دکتری <span class="tcount" id="cPhd"></span></button>
