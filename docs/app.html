@@ -252,10 +252,27 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
 #csBank h4:first-child{margin-top:4px}
 #csBank .lm{display:flex;flex-wrap:wrap;gap:6px}
 #csBank .lm span{background:#F3EAD3;color:#6B5B4A;border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:700}
+
+/* v2.9.7: aligned dashboard controls — equal grid cells, not all right-aligned */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tabs button{width:100%;min-height:48px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+.filters .row:not(.checks){display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.filters .row:not(.checks) select{width:100%;min-height:48px;text-align:center}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.checks label{background:#FFFDF8;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px;box-sizing:border-box;cursor:pointer}
+.checks input{flex:none;margin:0;accent-color:#B8860B}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.chip{width:100%;text-align:center;display:flex;align-items:center;justify-content:center}
+@media (max-width:520px){
+ .tabs{grid-template-columns:1fr 1fr}
+ .filters .row:not(.checks){grid-template-columns:1fr 1fr}
+ .checks{grid-template-columns:1fr}
+ .chips{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
-<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.6 • اتصال زنده</span></header>
+<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.7 • اتصال زنده</span></header>
 <div id="digestBar" class="digest hidden"></div>
 <nav class="tabs" id="tabs" role="tablist">
 <button data-tab="phd" class="active" role="tab" aria-selected="true" aria-controls="results">🎓 دکتری <span class="tcount" id="cPhd"></span></button>
