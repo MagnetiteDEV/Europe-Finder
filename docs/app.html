@@ -284,7 +284,7 @@ footer{color:#A08F7D;border-top:1px solid #EADFC6}
 </style>
 </head>
 <body>
-<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.9 • اتصال زنده</span></header>
+<header class="topbar"><div><h1>Europe Opportunity Finder</h1><p id="metaLine" class="meta"></p></div><span class="badge">v2.9.10 • اتصال زنده</span></header>
 <div id="digestBar" class="digest hidden"></div>
 <nav class="tabs" id="tabs" role="tablist">
 <button data-tab="phd" class="active" role="tab" aria-selected="true" aria-controls="results">🎓 دکتری <span class="tcount" id="cPhd"></span></button>
@@ -1288,7 +1288,7 @@ $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout
 ["fGroup","fCountry","fBand","fSource","fSort","cFunded","cArtOnly","cPriority","cDeadline","cDigest","cSaved","cExcluded","cExpired"].forEach((id) => $(id).addEventListener("change", rerender));
 [["fArtGroup","fCsGroup"],["fCsGroup","fArtGroup"]].forEach(([id, other]) => { const el = $(id); if (!el) return;
   el.addEventListener("change", () => { $("fGroup").value = el.value; if (el.value) $(other).value = "";
-    if (id === "fCsGroup" && el.value) $("cArtOnly").checked = false; rerender(); }); });
+    if (id === "fCsGroup" && el.value) { $("cArtOnly").checked = false; $("cFunded").checked = false; } rerender(); }); });
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; rerender(); }));
 $("results").addEventListener("click", (e) => {
   if (e.target.closest("#more")) { state.limit += PAGE; render(); return; }
